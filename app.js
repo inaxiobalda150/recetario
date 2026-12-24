@@ -619,6 +619,18 @@ function pintarCategorias() {
 
 /* ---------- arranque ---------- */
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptInstalar = e; });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  // Cuando un service worker nuevo toma el control, recarga una sola vez
+  // para servir la versión nueva (guarda contra bucles).
+  let recargando = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (recargando) return;
+    recargando = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js')
+    .then((reg) => reg.update())
+    .catch(() => {});
+}
 guardar(); // deja la receta inicial guardada desde el primer arranque
 pintar();

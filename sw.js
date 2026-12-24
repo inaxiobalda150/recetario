@@ -1,10 +1,12 @@
 // Recetario — caché offline. Sube la versión al publicar cambios.
-const CACHE = 'recetario-v2';
+// Estrategia: red primero para navegación y archivos propios (así las
+// actualizaciones llegan al recargar); iconos desde caché. Sin red, caché.
+const CACHE = 'recetario-v3';
 const ARCHIVOS = [
   './',
   'index.html',
-  'style.css',
-  'app.js',
+  'style.css?v=3',
+  'app.js?v=3',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -24,19 +26,42 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+function esIcono(url) {
+  return /\/icons\/[^/]+\.png$/.test(url.pathname);
+}
+
+function guardarEnCache(peticion, resp) {
+  if (resp.ok && new URL(peticion.url).origin === self.location.origin) {
+    const copia = resp.clone();
+    caches.open(CACHE).then((c) => c.put(peticion, copia));
+  }
+}
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  const propio = url.origin === self.location.origin;
+
+  // Iconos: caché primero (no cambian casi nunca y ahorran datos).
+  if (propio && esIcono(url)) {
+    e.respondWith(
+      caches.match(e.request, { ignoreSearch: true }).then((guardado) => {
+        if (guardado) return guardado;
+        return fetch(e.request).then((resp) => { guardarEnCache(e.request, resp); return resp; });
+      })
+    );
+    return;
+  }
+
+  // Navegación y archivos propios: red primero, caché como respaldo offline.
+  // Lo ajeno (fotos enlazadas) va directo a la red sin guardar.
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((guardado) => {
-      if (guardado) return guardado;
-      return fetch(e.request).then((resp) => {
-        // Guarda en caché lo propio que se pida (fotos enlazadas no: pueden ser enormes)
-        if (resp.ok && new URL(e.request.url).origin === self.location.origin) {
-          const copia = resp.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copia));
-        }
-        return resp;
-      }).catch(() => caches.match('index.html'));
-    })
+    fetch(e.request).then((resp) => {
+      if (propio) guardarEnCache(e.request, resp);
+      return resp;
+    }).catch(() =>
+      caches.match(e.request, { ignoreSearch: true })
+        .then((guardado) => guardado || caches.match('index.html'))
+    )
   );
 });
