@@ -1,120 +1,230 @@
+/* Recetario — libro de cocina antiguo: papel envejecido y tinta.
+   Sin fuentes externas: serif del sistema, funciona sin conexión. */
 :root{
-  --fondo:#fdf6ec; --tarjeta:#fffdf8; --texto:#33241a; --suave:#8a6f5c;
-  --acento:#b3541e; --acento2:#7a3b1e; --borde:#ecd9c3; --verde:#4c7a3f;
+  --papel:#f4ead3;          /* papel envejecido */
+  --papel-claro:#faf3e0;    /* ficha / página */
+  --papel-oscuro:#e9dcbc;
+  --tinta:#2e2118;          /* tinta marrón casi negra */
+  --tinta-suave:#6d5a44;
+  --filete:#8a6f4d;
+  --sello:#7c2d1e;          /* rojo lacre, acento escaso */
+  --serif:Georgia,'Times New Roman',Times,serif;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0; padding:0}
 body{
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background:var(--fondo); color:var(--texto);
-  padding-bottom:96px;
+  font-family:var(--serif);
+  background:
+    radial-gradient(ellipse at 50% -10%, #fbf4df 0%, transparent 60%),
+    radial-gradient(ellipse at 110% 110%, #e7d6ae 0%, transparent 55%),
+    var(--papel);
+  color:var(--tinta);
+  padding-bottom:104px;
 }
 .oculto{display:none !important}
 
+/* ---------- cabecera: portadilla con filete doble ---------- */
 header{
   position:sticky; top:0; z-index:10;
   display:flex; align-items:center; gap:8px;
-  background:var(--acento2); color:#fff7ec;
-  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:var(--papel-claro); color:var(--tinta);
+  padding:calc(10px + env(safe-area-inset-top)) 14px 12px;
+  border-bottom:4px double var(--filete);
 }
-header h1{flex:1; margin:0; font-size:22px; letter-spacing:.5px}
+header h1{
+  flex:1; margin:0; text-align:center;
+  font-size:25px; font-weight:700; letter-spacing:3px;
+  text-transform:uppercase; font-variant:small-caps;
+}
 button.icono{
-  background:transparent; border:0; color:#fff7ec;
-  font-size:24px; width:44px; height:44px; cursor:pointer;
+  background:transparent; border:1px solid var(--filete); border-radius:50%;
+  color:var(--tinta); font-family:var(--serif);
+  font-size:21px; width:46px; height:46px; cursor:pointer; flex:none;
 }
 
-main{max-width:640px; margin:0 auto; padding:14px}
+main{max-width:640px; margin:0 auto; padding:18px 16px}
 
+/* ---------- inicio ---------- */
 .buscador{
-  width:100%; font-size:18px; padding:14px 16px;
-  border:2px solid var(--borde); border-radius:14px; background:#fff;
+  width:100%; font-family:var(--serif); font-size:18px; font-style:italic;
+  padding:14px 16px; color:var(--tinta);
+  border:1px solid var(--filete); outline:3px double var(--papel-oscuro); outline-offset:-6px;
+  border-radius:2px; background:var(--papel-claro);
 }
-.chips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0}
+.buscador::placeholder{color:var(--tinta-suave)}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin:16px 0}
 .chip{
-  border:2px solid var(--borde); background:var(--tarjeta); color:var(--texto);
-  border-radius:999px; padding:10px 16px; font-size:16px; cursor:pointer;
+  font-family:var(--serif); font-variant:small-caps; letter-spacing:1px;
+  border:1px solid var(--filete); background:transparent; color:var(--tinta);
+  border-radius:2px; padding:10px 15px; font-size:16px; cursor:pointer;
 }
-.chip.activa{background:var(--acento); border-color:var(--acento); color:#fff; font-weight:600}
+.chip.activa{
+  background:var(--tinta); border-color:var(--tinta); color:var(--papel-claro);
+  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px var(--tinta);
+}
 
 .tarjeta{
   display:flex; gap:14px; align-items:center;
-  background:var(--tarjeta); border:1px solid var(--borde); border-radius:16px;
-  padding:12px; margin-bottom:12px; cursor:pointer;
+  background:var(--papel-claro);
+  border:1px solid var(--filete);
+  box-shadow:0 1px 0 var(--papel-oscuro), 0 3px 8px rgba(46,33,24,.14);
+  padding:12px; margin-bottom:14px; cursor:pointer; position:relative;
+}
+.tarjeta::after{ /* filete interior de ficha */
+  content:""; position:absolute; inset:4px; pointer-events:none;
+  border:1px solid rgba(138,111,77,.45);
 }
 .tarjeta img,.sinfoto{
-  width:76px; height:76px; border-radius:12px; object-fit:cover; flex:none;
+  width:78px; height:78px; object-fit:cover; flex:none;
+  border:1px solid var(--filete); padding:3px; background:#fffdf4;
 }
 .sinfoto{
-  background:#f3e2cb; display:flex; align-items:center; justify-content:center;
-  font-size:34px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:30px; color:var(--filete); background:var(--papel);
 }
-.tarjeta h3{margin:0 0 4px; font-size:18px; line-height:1.25}
-.tarjeta .meta{color:var(--suave); font-size:14px}
-.vacio{text-align:center; color:var(--suave); padding:40px 16px; font-size:17px; line-height:1.5}
+.tarjeta h3{margin:0 0 5px; font-size:19px; line-height:1.25; font-weight:700}
+.tarjeta .meta{color:var(--tinta-suave); font-size:14px; font-style:italic}
+.marcaSugerencia{color:var(--sello); font-style:normal}
+.vacio{text-align:center; color:var(--tinta-suave); padding:44px 16px; font-size:18px; line-height:1.6; font-style:italic}
+.vacio::before{content:"❦"; display:block; font-size:30px; margin-bottom:10px; color:var(--filete)}
 
 .fab{
   position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:10;
-  background:var(--acento); color:#fff; border:0; border-radius:999px;
-  font-size:18px; font-weight:600; padding:16px 22px; cursor:pointer;
-  box-shadow:0 4px 16px rgba(122,59,30,.35);
+  font-family:var(--serif); font-variant:small-caps; letter-spacing:1.5px;
+  background:var(--tinta); color:var(--papel-claro);
+  border:1px solid var(--tinta); border-radius:2px;
+  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px var(--tinta), 0 5px 14px rgba(46,33,24,.35);
+  font-size:18px; font-weight:700; padding:16px 22px; cursor:pointer;
 }
 
-.fotoGrande{width:100%; max-height:320px; object-fit:cover; border-radius:16px}
-h2.titulo{font-size:28px; margin:14px 0 6px; line-height:1.2}
-.metaGrande{color:var(--suave); font-size:16px; margin-bottom:6px}
-.seccion{font-size:15px; letter-spacing:1.5px; color:var(--acento2); margin:24px 0 8px; font-weight:700}
-ul.ingredientes{margin:0; padding-left:22px; font-size:18px; line-height:1.65}
-ol.pasos{margin:0; padding-left:26px; font-size:18px; line-height:1.55}
-ol.pasos li{margin-bottom:12px}
-.notas{background:#f7ead6; border-radius:14px; padding:14px 16px; font-size:17px; line-height:1.5; white-space:pre-wrap}
-a.enlace{color:var(--acento); font-size:17px; word-break:break-all}
+/* ---------- ficha de receta: página del libro ---------- */
+figure.foto{margin:0 0 6px}
+figure.foto img{
+  width:100%; max-height:330px; object-fit:cover; display:block;
+  border:1px solid var(--filete); padding:5px; background:#fffdf4;
+  box-shadow:0 3px 10px rgba(46,33,24,.18);
+}
+figure.foto figcaption{
+  text-align:center; font-style:italic; font-size:15px;
+  color:var(--tinta-suave); padding:7px 4px 2px;
+}
+figure.foto figcaption .selloFoto{color:var(--sello); font-style:normal}
+h2.titulo{
+  font-size:31px; margin:16px 0 6px; line-height:1.18; text-align:center; font-weight:700;
+}
+h2.titulo::after{
+  content:"— ❦ —"; display:block; text-align:center;
+  font-size:16px; color:var(--filete); margin-top:10px; letter-spacing:2px;
+}
+.metaGrande{color:var(--tinta-suave); font-size:16px; font-style:italic; text-align:center; margin-bottom:8px}
+.seccion{
+  font-size:16px; letter-spacing:3px; font-variant:small-caps; font-weight:700;
+  color:var(--tinta); text-align:center; margin:28px 0 12px;
+  display:flex; align-items:center; gap:12px;
+}
+.seccion::before,.seccion::after{content:""; flex:1; border-top:3px double var(--filete)}
+ul.ingredientes{margin:0; padding-left:24px; font-size:19px; line-height:1.7}
+ul.ingredientes li::marker{content:"✦  "; color:var(--filete); font-size:13px}
+ol.pasos{margin:0; padding-left:28px; font-size:19px; line-height:1.6}
+ol.pasos li{margin-bottom:14px}
+ol.pasos li::marker{font-weight:700; color:var(--sello)}
+.notas{
+  background:var(--papel-claro); border:1px solid var(--filete);
+  box-shadow:inset 0 0 0 3px var(--papel-claro), inset 0 0 0 4px rgba(138,111,77,.5);
+  padding:16px 18px; font-size:18px; line-height:1.55; font-style:italic; white-space:pre-wrap;
+}
+a.enlace{color:var(--sello); font-size:17px; word-break:break-all}
 
+/* ---------- botones tipo etiqueta / sello ---------- */
 .botones{display:flex; flex-wrap:wrap; gap:10px; margin:20px 0}
 .btn{
-  border:2px solid var(--acento); background:var(--tarjeta); color:var(--acento2);
-  border-radius:14px; font-size:17px; font-weight:600; padding:14px 18px; cursor:pointer;
+  font-family:var(--serif); font-variant:small-caps; letter-spacing:1px;
+  border:1px solid var(--tinta); background:var(--papel-claro); color:var(--tinta);
+  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px rgba(46,33,24,.55);
+  border-radius:2px; font-size:17px; font-weight:700; padding:14px 18px; cursor:pointer;
 }
-.btn.principal{background:var(--acento); color:#fff; flex:1; font-size:19px}
-.btn.peligro{border-color:#b3261e; color:#b3261e}
+.btn:active{transform:translateY(1px)}
+.btn.principal{
+  background:var(--tinta); color:var(--papel-claro); flex:1; font-size:19px;
+  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px var(--tinta);
+}
+.btn.peligro{border-color:var(--sello); color:var(--sello);
+  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px rgba(124,45,30,.55)}
 .btn.ancho{width:100%}
+.btn:disabled{opacity:.45}
 
-label.campo{display:block; margin:18px 0 6px; font-weight:700; font-size:16px}
-input.texto,textarea,select{
-  width:100%; font-size:18px; padding:13px 14px; font-family:inherit;
-  border:2px solid var(--borde); border-radius:12px; background:#fff; color:var(--texto);
+/* ---------- formulario ---------- */
+label.campo{
+  display:block; margin:20px 0 7px; font-weight:700; font-size:16px;
+  font-variant:small-caps; letter-spacing:1.5px;
 }
-textarea{min-height:120px; line-height:1.5}
-.ayuda{color:var(--suave); font-size:14px; margin-top:4px}
+input.texto,textarea,select{
+  width:100%; font-family:var(--serif); font-size:18px; padding:13px 14px;
+  border:1px solid var(--filete); border-radius:2px;
+  background:var(--papel-claro); color:var(--tinta);
+}
+input.texto:focus,textarea:focus,select:focus{outline:2px solid var(--filete); outline-offset:1px}
+textarea{min-height:120px; line-height:1.55}
+.ayuda{color:var(--tinta-suave); font-size:15px; font-style:italic; margin-top:5px; line-height:1.45}
 .fila2{display:flex; gap:12px}
 .fila2>div{flex:1}
-.fotoPrevia{width:100%; max-height:220px; object-fit:cover; border-radius:14px; margin-top:8px}
+.fotoPrevia{
+  width:100%; max-height:230px; object-fit:cover; display:block; margin-top:8px;
+  border:1px solid var(--filete); padding:5px; background:#fffdf4;
+}
+.estadoFoto{font-style:italic; font-size:15px; color:var(--tinta-suave); margin-top:8px; line-height:1.45}
+.estadoFoto.error{color:var(--sello)}
 
-/* Modo cocina */
-.cocina{padding-top:6px}
-.cocina .progreso{color:var(--suave); font-size:17px; text-align:center; margin:8px 0 4px}
-.barra{height:8px; background:var(--borde); border-radius:99px; overflow:hidden; margin-bottom:22px}
-.barra>div{height:100%; background:var(--acento); transition:width .3s}
-.cocina .pasoTexto{font-size:32px; line-height:1.4; font-weight:600; min-height:38vh}
-.cocina .ingMini{background:#f7ead6; border-radius:14px; padding:12px 16px; font-size:16px; line-height:1.6; margin-bottom:18px}
+/* ---------- modo cocina: página grande del libro ---------- */
+.cocina{
+  background:var(--papel-claro); border:1px solid var(--filete);
+  box-shadow:inset 0 0 0 4px var(--papel-claro), inset 0 0 0 5px rgba(138,111,77,.55), 0 4px 14px rgba(46,33,24,.16);
+  padding:22px 20px 20px; margin-top:4px;
+}
+.cocina .progreso{color:var(--tinta-suave); font-size:17px; font-style:italic; text-align:center; margin:2px 0 6px; line-height:1.5}
+.cocina .progreso::after{content:"— ✦ —"; display:block; color:var(--filete); font-style:normal; margin-top:6px; letter-spacing:2px}
+.barra{height:5px; background:var(--papel-oscuro); border:1px solid var(--filete); overflow:hidden; margin-bottom:24px}
+.barra>div{height:100%; background:var(--tinta); transition:width .3s}
+.cocina .pasoTexto{font-size:33px; line-height:1.45; font-weight:700; min-height:36vh}
+.cocina .ingMini{
+  background:var(--papel); border:1px solid var(--filete);
+  padding:13px 17px; font-size:17px; line-height:1.65; margin-bottom:18px;
+}
+.cocina .ingMini summary{font-variant:small-caps; letter-spacing:1.5px; font-weight:700; cursor:pointer; padding:4px 0}
 .navCocina{display:flex; gap:12px; margin-top:10px}
 .navCocina button{
-  flex:1; font-size:20px; font-weight:700; padding:20px 10px; border-radius:16px; cursor:pointer;
-  border:2px solid var(--acento); background:var(--tarjeta); color:var(--acento2);
+  flex:1; font-family:var(--serif); font-variant:small-caps; letter-spacing:1px;
+  font-size:20px; font-weight:700; padding:20px 10px; border-radius:2px; cursor:pointer;
+  border:1px solid var(--tinta); background:var(--papel-claro); color:var(--tinta);
+  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px rgba(46,33,24,.55);
 }
-.navCocina button.siguiente{background:var(--acento); color:#fff}
+.navCocina button.siguiente{
+  background:var(--tinta); color:var(--papel-claro);
+  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px var(--tinta);
+}
 .navCocina button:disabled{opacity:.35}
 .temporizador{text-align:center; margin:18px 0}
-.temporizador .reloj{font-size:56px; font-weight:800; font-variant-numeric:tabular-nums}
+.temporizador .reloj{font-size:58px; font-weight:700; font-variant-numeric:tabular-nums}
 .temporizador button{margin:6px}
 
-.listaCat{display:flex; align-items:center; gap:10px; background:var(--tarjeta);
-  border:1px solid var(--borde); border-radius:14px; padding:12px 14px; margin-bottom:10px}
+/* ---------- categorías / ajustes ---------- */
+.listaCat{
+  display:flex; align-items:center; gap:10px; background:var(--papel-claro);
+  border:1px solid var(--filete); padding:12px 14px; margin-bottom:10px;
+  box-shadow:0 2px 6px rgba(46,33,24,.1);
+}
 .listaCat span{flex:1; font-size:18px}
-.listaCat button{border:0; background:#f3e2cb; border-radius:10px; font-size:16px; padding:10px 12px; cursor:pointer}
+.listaCat button{
+  font-family:var(--serif); border:1px solid var(--filete); background:var(--papel);
+  border-radius:2px; font-size:16px; padding:10px 13px; cursor:pointer; color:var(--tinta);
+}
 
 #toast{
   position:fixed; left:50%; transform:translateX(-50%);
-  bottom:calc(92px + env(safe-area-inset-bottom)); z-index:20;
-  background:#33241a; color:#fff7ec; padding:13px 20px; border-radius:999px; font-size:16px;
+  bottom:calc(96px + env(safe-area-inset-bottom)); z-index:20;
+  background:var(--tinta); color:var(--papel-claro);
+  border:1px solid var(--tinta);
+  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px var(--tinta);
+  padding:13px 20px; border-radius:2px; font-size:16px; font-style:italic;
   max-width:92vw; text-align:center;
 }

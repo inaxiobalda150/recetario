@@ -1,5 +1,5 @@
 // Recetario — caché offline. Sube la versión al publicar cambios.
-const CACHE = 'recetario-v1';
+const CACHE = 'recetario-v2';
 const ARCHIVOS = [
   './',
   'index.html',

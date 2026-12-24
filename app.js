@@ -14,6 +14,7 @@ const RECETA_INICIAL = {
   titulo: 'Milhojas de crema pastelera con chocolate y almendra',
   categoria: 'Postres',
   foto: '',
+  fotoPresentacion: '',
   enlace: 'https://vm.tiktok.com/ZGdVYQfGJ/',
   raciones: '6-7 unidades',
   tiempo: '',
@@ -146,11 +147,15 @@ function pintarInicio() {
     ).join('') + '</div>' +
     (lista.length ? lista.map((r) =>
       '<article class="tarjeta" data-id="' + esc(r.id) + '">' +
-        (r.foto ? '<img src="' + esc(r.foto) + '" alt="">' : '<div class="sinfoto">🍳</div>') +
+        ((r.foto || r.fotoPresentacion)
+          ? '<img src="' + esc(r.foto || r.fotoPresentacion) + '" alt="">'
+          : '<div class="sinfoto">❦</div>') +
         '<div><h3>' + (r.favorita ? '★ ' : '') + esc(r.titulo) + '</h3>' +
         '<div class="meta">' + esc(r.categoria) +
-          (r.tiempo ? ' · ⏱ ' + esc(r.tiempo) : '') +
-          (r.raciones ? ' · ' + esc(r.raciones) : '') + '</div></div>' +
+          (r.tiempo ? ' · ' + esc(r.tiempo) : '') +
+          (r.raciones ? ' · ' + esc(r.raciones) : '') +
+          (!r.foto && r.fotoPresentacion ? ' · <span class="marcaSugerencia">✦ foto de sugerencia</span>' : '') +
+          '</div></div>' +
       '</article>').join('')
     : '<div class="vacio">Nada por aquí todavía.<br>Pulsa «＋ Nueva receta» y mete la primera.</div>');
 
@@ -171,15 +176,22 @@ function pintarDetalle(id) {
   const r = recetaPorId(id);
   if (!r) { ir('inicio'); return; }
   vista.innerHTML =
-    (r.foto ? '<img class="fotoGrande" src="' + esc(r.foto) + '" alt="">' : '') +
+    (r.foto
+      ? '<figure class="foto"><img src="' + esc(r.foto) + '" alt="">' +
+        (r.fotoPresentacion ? '<figcaption>Tu foto</figcaption>' : '') + '</figure>'
+      : '') +
+    (r.fotoPresentacion
+      ? '<figure class="foto"><img src="' + esc(r.fotoPresentacion) + '" alt="">' +
+        '<figcaption><span class="selloFoto">✦</span> Foto de presentación (sugerencia de cómo puede quedar)</figcaption></figure>'
+      : '') +
     '<h2 class="titulo">' + esc(r.titulo) + '</h2>' +
     '<div class="metaGrande">' + esc(r.categoria) +
-      (r.tiempo ? ' · ⏱ ' + esc(r.tiempo) : '') +
-      (r.raciones ? ' · 🍽 ' + esc(r.raciones) : '') + '</div>' +
+      (r.tiempo ? ' · ' + esc(r.tiempo) : '') +
+      (r.raciones ? ' · ' + esc(r.raciones) : '') + '</div>' +
     '<div class="botones">' +
-      '<button class="btn principal" id="btnCocinar">👨‍🍳 Cocinar paso a paso</button>' +
+      '<button class="btn principal" id="btnCocinar">Cocinar paso a paso</button>' +
       '<button class="btn" id="btnFav">' + (r.favorita ? '★ Favorita' : '☆ Favorita') + '</button>' +
-      '<button class="btn" id="btnEditar">✏️ Editar</button>' +
+      '<button class="btn" id="btnEditar">Editar</button>' +
     '</div>' +
     '<div class="seccion">INGREDIENTES</div>' +
     '<ul class="ingredientes">' + (r.ingredientes || []).map((i) => '<li>' + esc(i) + '</li>').join('') + '</ul>' +
@@ -199,11 +211,90 @@ function pintarDetalle(id) {
   };
 }
 
+/* ---------- foto de presentación desde el enlace ---------- */
+// Busca la imagen de portada (og:image y similares) en el HTML de una página.
+function extraerFotoPortada(html, base) {
+  const patrones = [
+    /<meta[^>]+(?:property|name)\s*=\s*["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["'][^>]*>/gi,
+    /<link[^>]+rel\s*=\s*["']image_src["'][^>]*>/gi
+  ];
+  for (const patron of patrones) {
+    let m;
+    while ((m = patron.exec(html)) !== null) {
+      const attr = m[0].match(/(?:content|href)\s*=\s*["']([^"']+)["']/i);
+      if (!attr) continue;
+      const limpia = attr[1]
+        .replace(/&amp;/gi, '&').replace(/&quot;/gi, '"')
+        .replace(/&#0?39;|&apos;/gi, "'").replace(/\\\//g, '/').trim();
+      if (!limpia) continue;
+      try { return new URL(limpia, base).href; } catch (e) { /* sigue buscando */ }
+    }
+  }
+  return null;
+}
+
+function redimensionarImagen(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 900;
+      const escala = Math.min(1, max / Math.max(img.width, img.height));
+      const lienzo = document.createElement('canvas');
+      lienzo.width = Math.max(1, Math.round(img.width * escala));
+      lienzo.height = Math.max(1, Math.round(img.height * escala));
+      lienzo.getContext('2d').drawImage(img, 0, 0, lienzo.width, lienzo.height);
+      try { resolve(lienzo.toDataURL('image/jpeg', 0.82)); }
+      catch (e) { reject(e); }
+    };
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+async function fetchConLimite(url, ms) {
+  const ctrl = new AbortController();
+  const reloj = setTimeout(() => ctrl.abort(), ms || 20000);
+  try { return await fetch(url, { signal: ctrl.signal }); }
+  finally { clearTimeout(reloj); }
+}
+
+// Trae la foto de portada del enlace y la devuelve redimensionada (data URL),
+// para guardarla dentro de la receta y que se vea sin conexión.
+// Pasa por un proxy CORS público porque TikTok/Instagram no dejan leer su
+// página desde otra web. Es el único momento en que la app usa internet.
+async function traerFotoDelEnlace(enlace) {
+  let url;
+  try { url = new URL(enlace); } catch (e) { throw new Error('enlace-no-valido'); }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('enlace-no-valido');
+
+  const proxy = (u) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u);
+  const resp = await fetchConLimite(proxy(url.href));
+  if (!resp.ok) throw new Error('sin-respuesta');
+  const html = await resp.text();
+  const fotoUrl = extraerFotoPortada(html, url.href);
+  if (!fotoUrl) throw new Error('sin-foto');
+
+  // La imagen también por el proxy: así se puede redimensionar y guardar.
+  try {
+    const respImg = await fetchConLimite(proxy(fotoUrl));
+    if (!respImg.ok) throw new Error('sin-imagen');
+    const blob = await respImg.blob();
+    if (!blob.type.startsWith('image/')) throw new Error('sin-imagen');
+    const objeto = URL.createObjectURL(blob);
+    try { return await redimensionarImagen(objeto); }
+    finally { URL.revokeObjectURL(objeto); }
+  } catch (e) {
+    // Último intento: cargar la imagen tal cual (puede fallar por CORS).
+    return redimensionarImagen(fotoUrl);
+  }
+}
+
 /* ---------- editar / nueva ---------- */
 function pintarEditar(id) {
   const r = id ? recetaPorId(id) : null;
-  const d = r || { titulo: '', categoria: DB.categorias[0] || 'Postres', foto: '', enlace: '', raciones: '', tiempo: '', ingredientes: [], pasos: [], notas: '' };
+  const d = r || { titulo: '', categoria: DB.categorias[0] || 'Postres', foto: '', fotoPresentacion: '', enlace: '', raciones: '', tiempo: '', ingredientes: [], pasos: [], notas: '' };
   let fotoActual = d.foto || '';
+  let fotoPresentacionActual = d.fotoPresentacion || '';
 
   vista.innerHTML =
     '<label class="campo">Título</label>' +
@@ -215,14 +306,21 @@ function pintarEditar(id) {
       '<input class="texto" id="fRaciones" value="' + esc(d.raciones) + '" placeholder="4 personas"></div></div>' +
     '<label class="campo">Tiempo</label>' +
     '<input class="texto" id="fTiempo" value="' + esc(d.tiempo) + '" placeholder="45 minutos">' +
-    '<label class="campo">Foto</label>' +
-    '<input type="file" id="fFotoArchivo" accept="image/*" class="texto">' +
-    '<div class="ayuda">…o pega la dirección de una foto:</div>' +
-    '<input class="texto" id="fFotoUrl" placeholder="https://…" value="' + (fotoActual.startsWith('http') ? esc(fotoActual) : '') + '">' +
-    '<div id="fotoPrevia">' + (fotoActual ? '<img class="fotoPrevia" src="' + esc(fotoActual) + '" alt="">' : '') + '</div>' +
-    (fotoActual ? '<div class="botones"><button class="btn" id="btnQuitarFoto">Quitar foto</button></div>' : '') +
     '<label class="campo">Enlace original (TikTok, Instagram, web…)</label>' +
     '<input class="texto" id="fEnlace" value="' + esc(d.enlace) + '" placeholder="https://…">' +
+    '<div class="botones"><button class="btn ancho" id="btnTraerFoto">✦ Traer foto del enlace</button></div>' +
+    '<div class="ayuda">Busca la foto de portada del enlace y la guarda como foto de presentación (sugerencia). Necesita conexión solo en ese momento; luego se ve sin conexión.</div>' +
+    '<div class="estadoFoto" id="estadoFoto"></div>' +
+    '<label class="campo">Foto de presentación (URL)</label>' +
+    '<input class="texto" id="fFotoPresentacionUrl" placeholder="https://… (o tráela del enlace, arriba)" value="' +
+      (fotoPresentacionActual.startsWith('http') ? esc(fotoPresentacionActual) : '') + '">' +
+    '<div class="ayuda">La de sugerencia: cómo puede quedar el plato. En la ficha se marca como foto de presentación.</div>' +
+    '<div id="previaPresentacion"></div>' +
+    '<label class="campo">Tu foto del plato</label>' +
+    '<input type="file" id="fFotoArchivo" accept="image/*" class="texto">' +
+    '<div class="ayuda">…o pega la dirección de una foto tuya:</div>' +
+    '<input class="texto" id="fFotoUrl" placeholder="https://…" value="' + (fotoActual.startsWith('http') ? esc(fotoActual) : '') + '">' +
+    '<div id="fotoPrevia"></div>' +
     '<label class="campo">Ingredientes</label>' +
     '<textarea id="fIngredientes" placeholder="Uno por línea">' + esc((d.ingredientes || []).join('\n')) + '</textarea>' +
     '<div class="ayuda">Un ingrediente por línea.</div>' +
@@ -234,28 +332,73 @@ function pintarEditar(id) {
     '<div class="botones"><button class="btn principal" id="btnGuardar">Guardar receta</button></div>';
 
   const previa = document.getElementById('fotoPrevia');
-  function mostrarFoto() { previa.innerHTML = fotoActual ? '<img class="fotoPrevia" src="' + esc(fotoActual) + '" alt="">' : ''; }
+  const previaPresentacion = document.getElementById('previaPresentacion');
+  const estadoFoto = document.getElementById('estadoFoto');
 
-  document.getElementById('fFotoArchivo').onchange = (ev) => {
+  function mostrarFoto() {
+    previa.innerHTML = fotoActual
+      ? '<img class="fotoPrevia" src="' + esc(fotoActual) + '" alt="">' +
+        '<div class="botones"><button class="btn" id="btnQuitarFoto">Quitar tu foto</button></div>'
+      : '';
+    const quitar = document.getElementById('btnQuitarFoto');
+    if (quitar) quitar.onclick = () => { fotoActual = ''; document.getElementById('fFotoUrl').value = ''; mostrarFoto(); };
+  }
+  function mostrarPresentacion() {
+    previaPresentacion.innerHTML = fotoPresentacionActual
+      ? '<img class="fotoPrevia" src="' + esc(fotoPresentacionActual) + '" alt="">' +
+        '<div class="ayuda">✦ Foto de presentación (sugerencia)</div>' +
+        '<div class="botones"><button class="btn" id="btnQuitarPresentacion">Quitar foto de presentación</button></div>'
+      : '';
+    const quitar = document.getElementById('btnQuitarPresentacion');
+    if (quitar) quitar.onclick = () => {
+      fotoPresentacionActual = '';
+      document.getElementById('fFotoPresentacionUrl').value = '';
+      mostrarPresentacion();
+    };
+  }
+  mostrarFoto();
+  mostrarPresentacion();
+
+  document.getElementById('btnTraerFoto').onclick = async (ev) => {
+    const enlace = document.getElementById('fEnlace').value.trim();
+    if (!enlace) {
+      estadoFoto.textContent = 'Primero pega el enlace original, justo encima.';
+      estadoFoto.className = 'estadoFoto error';
+      return;
+    }
+    const boton = ev.currentTarget;
+    boton.disabled = true;
+    boton.textContent = 'Buscando la foto…';
+    estadoFoto.textContent = 'Leyendo la portada del enlace…';
+    estadoFoto.className = 'estadoFoto';
+    try {
+      fotoPresentacionActual = await traerFotoDelEnlace(enlace);
+      document.getElementById('fFotoPresentacionUrl').value = '';
+      mostrarPresentacion();
+      estadoFoto.textContent = '✦ Foto traída del enlace. Queda guardada como foto de presentación al pulsar «Guardar receta».';
+    } catch (e) {
+      estadoFoto.textContent = 'No he podido traer la foto de ese enlace (a veces TikTok e Instagram no la dejan leer). ' +
+        'Puedes pegar una URL de foto de presentación, o subir tu foto del plato, justo debajo.';
+      estadoFoto.className = 'estadoFoto error';
+    } finally {
+      boton.disabled = false;
+      boton.textContent = '✦ Traer foto del enlace';
+    }
+  };
+
+  document.getElementById('fFotoPresentacionUrl').oninput = (ev) => {
+    fotoPresentacionActual = ev.target.value.trim();
+    mostrarPresentacion();
+  };
+  document.getElementById('fFotoArchivo').onchange = async (ev) => {
     const archivo = ev.target.files[0];
     if (!archivo) return;
-    const img = new Image();
-    img.onload = () => {
-      const max = 900;
-      const escala = Math.min(1, max / Math.max(img.width, img.height));
-      const lienzo = document.createElement('canvas');
-      lienzo.width = Math.round(img.width * escala);
-      lienzo.height = Math.round(img.height * escala);
-      lienzo.getContext('2d').drawImage(img, 0, 0, lienzo.width, lienzo.height);
-      fotoActual = lienzo.toDataURL('image/jpeg', 0.82);
-      URL.revokeObjectURL(img.src);
-      mostrarFoto();
-    };
-    img.src = URL.createObjectURL(archivo);
+    const objeto = URL.createObjectURL(archivo);
+    try { fotoActual = await redimensionarImagen(objeto); mostrarFoto(); }
+    catch (e) { aviso('No he podido leer esa foto'); }
+    finally { URL.revokeObjectURL(objeto); }
   };
   document.getElementById('fFotoUrl').oninput = (ev) => { fotoActual = ev.target.value.trim(); mostrarFoto(); };
-  const quitar = document.getElementById('btnQuitarFoto');
-  if (quitar) quitar.onclick = () => { fotoActual = ''; document.getElementById('fFotoUrl').value = ''; mostrarFoto(); quitar.remove(); };
 
   document.getElementById('btnGuardar').onclick = () => {
     const titulo = document.getElementById('fTitulo').value.trim();
@@ -267,6 +410,7 @@ function pintarEditar(id) {
       raciones: document.getElementById('fRaciones').value.trim(),
       tiempo: document.getElementById('fTiempo').value.trim(),
       foto: fotoActual,
+      fotoPresentacion: fotoPresentacionActual,
       enlace: document.getElementById('fEnlace').value.trim(),
       ingredientes: lineas('fIngredientes'),
       pasos: lineas('fPasos'),
