@@ -109,6 +109,23 @@ btnAtras.onclick = () => {
   else ir('inicio');
 };
 document.getElementById('btnAjustes').onclick = () => ir('ajustes');
+
+/* ---------- portada ---------- */
+const portadaEl = document.getElementById('portada');
+function mostrarPortada() {
+  portadaEl.classList.remove('oculto');
+  document.body.classList.add('sin-scroll');
+}
+function abrirLibro() {
+  try { sessionStorage.setItem('recetario_portada_vista', '1'); } catch (e) { /* sin sesión, se verá al reabrir */ }
+  portadaEl.classList.add('oculto');
+  document.body.classList.remove('sin-scroll');
+}
+portadaEl.onclick = abrirLibro; // tocar la portada o el botón abre el libro
+document.getElementById('btnPortada').onclick = mostrarPortada;
+try {
+  if (!sessionStorage.getItem('recetario_portada_vista')) mostrarPortada();
+} catch (e) { mostrarPortada(); }
 btnNueva.onclick = () => ir('editar', { id: null });
 
 function pintar() {

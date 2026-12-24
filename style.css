@@ -8,6 +8,10 @@
   --tinta-suave:#6d5a44;
   --filete:#8a6f4d;
   --sello:#7c2d1e;          /* rojo lacre, acento escaso */
+  --verde:#14402a;          /* verde de la tapa */
+  --verde-oscuro:#0d2f1f;
+  --dorado:#c9a24d;         /* dorado de la tapa */
+  --dorado-claro:#e8cf8f;
   --serif:Georgia,'Times New Roman',Times,serif;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
@@ -22,14 +26,37 @@ body{
   padding-bottom:104px;
 }
 .oculto{display:none !important}
+body.sin-scroll{overflow:hidden}
+
+/* ---------- portada: la tapa del libro ---------- */
+.portada{
+  position:fixed; inset:0; z-index:50;
+  display:flex; flex-direction:column; align-items:center;
+  background:#173d26;
+  padding:env(safe-area-inset-top) 0 calc(18px + env(safe-area-inset-bottom));
+  cursor:pointer;
+}
+.portada img{
+  flex:1; min-height:0; width:100%;
+  object-fit:contain; display:block;
+}
+.portada button{
+  flex:none; margin-top:14px;
+  font-family:var(--serif); font-variant:small-caps; letter-spacing:2px;
+  font-size:21px; font-weight:700; padding:16px 34px; cursor:pointer;
+  background:var(--verde); color:var(--dorado-claro);
+  border:1px solid var(--dorado); border-radius:2px;
+  box-shadow:inset 0 0 0 2px var(--verde), inset 0 0 0 3px var(--dorado), 0 5px 16px rgba(0,0,0,.45);
+}
+.portada button:active{transform:translateY(1px)}
 
 /* ---------- cabecera: portadilla con filete doble ---------- */
 header{
   position:sticky; top:0; z-index:10;
   display:flex; align-items:center; gap:8px;
-  background:var(--papel-claro); color:var(--tinta);
+  background:linear-gradient(180deg,#1a4a31,var(--verde-oscuro)); color:var(--dorado-claro);
   padding:calc(10px + env(safe-area-inset-top)) 14px 12px;
-  border-bottom:4px double var(--filete);
+  border-bottom:4px double var(--dorado);
 }
 header h1{
   flex:1; margin:0; text-align:center;
@@ -37,10 +64,13 @@ header h1{
   text-transform:uppercase; font-variant:small-caps;
 }
 button.icono{
-  background:transparent; border:1px solid var(--filete); border-radius:50%;
-  color:var(--tinta); font-family:var(--serif);
+  background:transparent; border:1px solid var(--dorado); border-radius:50%;
+  color:var(--dorado-claro); font-family:var(--serif);
   font-size:21px; width:46px; height:46px; cursor:pointer; flex:none;
 }
+
+#btnPortada{padding:0; overflow:hidden}
+#btnPortada img{width:100%; height:100%; display:block; object-fit:cover}
 
 main{max-width:640px; margin:0 auto; padding:18px 16px}
 
@@ -59,8 +89,8 @@ main{max-width:640px; margin:0 auto; padding:18px 16px}
   border-radius:2px; padding:10px 15px; font-size:16px; cursor:pointer;
 }
 .chip.activa{
-  background:var(--tinta); border-color:var(--tinta); color:var(--papel-claro);
-  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px var(--tinta);
+  background:var(--verde); border-color:var(--verde); color:var(--dorado-claro);
+  box-shadow:inset 0 0 0 2px var(--verde), inset 0 0 0 3px var(--dorado);
 }
 
 .tarjeta{
@@ -91,9 +121,9 @@ main{max-width:640px; margin:0 auto; padding:18px 16px}
 .fab{
   position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:10;
   font-family:var(--serif); font-variant:small-caps; letter-spacing:1.5px;
-  background:var(--tinta); color:var(--papel-claro);
-  border:1px solid var(--tinta); border-radius:2px;
-  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px var(--tinta), 0 5px 14px rgba(46,33,24,.35);
+  background:var(--verde); color:var(--dorado-claro);
+  border:1px solid var(--dorado); border-radius:2px;
+  box-shadow:inset 0 0 0 2px var(--verde), inset 0 0 0 3px var(--dorado), 0 5px 14px rgba(13,47,31,.45);
   font-size:18px; font-weight:700; padding:16px 22px; cursor:pointer;
 }
 
@@ -111,6 +141,7 @@ figure.foto figcaption{
 figure.foto figcaption .selloFoto{color:var(--sello); font-style:normal}
 h2.titulo{
   font-size:31px; margin:16px 0 6px; line-height:1.18; text-align:center; font-weight:700;
+  color:var(--verde);
 }
 h2.titulo::after{
   content:"— ❦ —"; display:block; text-align:center;
@@ -122,7 +153,7 @@ h2.titulo::after{
   color:var(--tinta); text-align:center; margin:28px 0 12px;
   display:flex; align-items:center; gap:12px;
 }
-.seccion::before,.seccion::after{content:""; flex:1; border-top:3px double var(--filete)}
+.seccion::before,.seccion::after{content:""; flex:1; border-top:3px double var(--dorado)}
 ul.ingredientes{margin:0; padding-left:24px; font-size:19px; line-height:1.7}
 ul.ingredientes li::marker{content:"✦  "; color:var(--filete); font-size:13px}
 ol.pasos{margin:0; padding-left:28px; font-size:19px; line-height:1.6}
@@ -145,8 +176,9 @@ a.enlace{color:var(--sello); font-size:17px; word-break:break-all}
 }
 .btn:active{transform:translateY(1px)}
 .btn.principal{
-  background:var(--tinta); color:var(--papel-claro); flex:1; font-size:19px;
-  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px var(--tinta);
+  background:var(--verde); color:var(--dorado-claro); flex:1; font-size:19px;
+  border-color:var(--dorado);
+  box-shadow:inset 0 0 0 2px var(--verde), inset 0 0 0 3px var(--dorado);
 }
 .btn.peligro{border-color:var(--sello); color:var(--sello);
   box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px rgba(124,45,30,.55)}
@@ -163,7 +195,7 @@ input.texto,textarea,select{
   border:1px solid var(--filete); border-radius:2px;
   background:var(--papel-claro); color:var(--tinta);
 }
-input.texto:focus,textarea:focus,select:focus{outline:2px solid var(--filete); outline-offset:1px}
+input.texto:focus,textarea:focus,select:focus{outline:2px solid var(--verde); outline-offset:1px}
 textarea{min-height:120px; line-height:1.55}
 .ayuda{color:var(--tinta-suave); font-size:15px; font-style:italic; margin-top:5px; line-height:1.45}
 .fila2{display:flex; gap:12px}
@@ -184,7 +216,7 @@ textarea{min-height:120px; line-height:1.55}
 .cocina .progreso{color:var(--tinta-suave); font-size:17px; font-style:italic; text-align:center; margin:2px 0 6px; line-height:1.5}
 .cocina .progreso::after{content:"— ✦ —"; display:block; color:var(--filete); font-style:normal; margin-top:6px; letter-spacing:2px}
 .barra{height:5px; background:var(--papel-oscuro); border:1px solid var(--filete); overflow:hidden; margin-bottom:24px}
-.barra>div{height:100%; background:var(--tinta); transition:width .3s}
+.barra>div{height:100%; background:var(--verde); transition:width .3s}
 .cocina .pasoTexto{font-size:33px; line-height:1.45; font-weight:700; min-height:36vh}
 .cocina .ingMini{
   background:var(--papel); border:1px solid var(--filete);
@@ -199,8 +231,8 @@ textarea{min-height:120px; line-height:1.55}
   box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px rgba(46,33,24,.55);
 }
 .navCocina button.siguiente{
-  background:var(--tinta); color:var(--papel-claro);
-  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px var(--tinta);
+  background:var(--verde); color:var(--dorado-claro); border-color:var(--dorado);
+  box-shadow:inset 0 0 0 2px var(--verde), inset 0 0 0 3px var(--dorado);
 }
 .navCocina button:disabled{opacity:.35}
 .temporizador{text-align:center; margin:18px 0}
@@ -222,9 +254,9 @@ textarea{min-height:120px; line-height:1.55}
 #toast{
   position:fixed; left:50%; transform:translateX(-50%);
   bottom:calc(96px + env(safe-area-inset-bottom)); z-index:20;
-  background:var(--tinta); color:var(--papel-claro);
-  border:1px solid var(--tinta);
-  box-shadow:inset 0 0 0 2px var(--papel-claro), inset 0 0 0 3px var(--tinta);
+  background:var(--verde); color:var(--dorado-claro);
+  border:1px solid var(--dorado);
+  box-shadow:inset 0 0 0 2px var(--verde), inset 0 0 0 3px var(--dorado);
   padding:13px 20px; border-radius:2px; font-size:16px; font-style:italic;
   max-width:92vw; text-align:center;
 }

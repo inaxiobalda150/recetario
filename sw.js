@@ -1,13 +1,14 @@
 // Recetario — caché offline. Sube la versión al publicar cambios.
 // Estrategia: red primero para navegación y archivos propios (así las
 // actualizaciones llegan al recargar); iconos desde caché. Sin red, caché.
-const CACHE = 'recetario-v3';
+const CACHE = 'recetario-v4';
 const ARCHIVOS = [
   './',
   'index.html',
-  'style.css?v=3',
-  'app.js?v=3',
+  'style.css?v=4',
+  'app.js?v=4',
   'manifest.webmanifest',
+  'portada.jpg',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
@@ -27,7 +28,8 @@ self.addEventListener('activate', (e) => {
 });
 
 function esIcono(url) {
-  return /\/icons\/[^/]+\.png$/.test(url.pathname);
+  // Iconos y portada: caché primero.
+  return /\/icons\/[^/]+\.png$/.test(url.pathname) || /\/portada\.jpg$/.test(url.pathname);
 }
 
 function guardarEnCache(peticion, resp) {
