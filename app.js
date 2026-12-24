@@ -7,9 +7,13 @@
 const NOMBRE_APP = 'Recetario';
 const CLAVE = 'recetario_v1';
 
-const CATEGORIAS_INICIALES = ['Postres', 'Carne', 'Pescado', 'Pasta', 'Verduras', 'Pan y masas', 'Bici', 'Bebidas'];
+const CATEGORIAS_INICIALES = ['Postres', 'Carne', 'Pescado', 'Pasta', 'Verduras', 'Pan y masas', 'Bici', 'Bebidas', 'Salsas'];
 
-const RECETA_INICIAL = {
+/* Recetas semilla: se entregan una sola vez por id, también en móviles que
+   ya tienen datos. DB.semillasEntregadas guarda los id ya entregados: si el
+   usuario edita una semilla no se pisa, y si la borra no resucita. */
+const RECETAS_SEMILLA = [
+{
   id: 'milhojas-2026',
   titulo: 'Milhojas de crema pastelera con chocolate y almendra',
   categoria: 'Postres',
@@ -45,19 +49,71 @@ const RECETA_INICIAL = {
   notas: 'Sin fruta: variante de Nochebuena 2026. El chocolate hace de barrera para que la crema no reblandezca el hojaldre. Si se monta antes de tiempo, pierde el crujiente.',
   favorita: true,
   creada: '2026-12-24'
-};
+},
+{
+  id: 'salsa-brava-madrid-2026',
+  titulo: 'Salsa brava al estilo de Madrid',
+  categoria: 'Salsas',
+  foto: '',
+  fotoPresentacion: '',
+  enlace: 'https://app.meallyapp.com/share/4617df19-87f3-445d-8ac1-8e899962e3a1',
+  raciones: '',
+  tiempo: '',
+  ingredientes: [
+    '2 ajos picados',
+    '1 cebolla pequeña picada',
+    '2 cayenas',
+    '1 cdta pimentón ahumado',
+    '1 cdta pimentón picante ahumado',
+    '1 cda harina de trigo',
+    '500 ml caldo de pollo',
+    '2 cda aceite de oliva virgen extra',
+    'sal'
+  ],
+  pasos: [
+    'Sartén con aceite, sofreír los ajos; añadir cebolla y sal, sofreír 10 minutos.',
+    'Cayenas y los dos pimentones, remover 30 segundos.',
+    'Harina, mezclar y cocinar unos minutos; verter el caldo.',
+    'Cocinar removiendo hasta hervir y espesar.',
+    'Retirar las cayenas y triturar.'
+  ],
+  notas: 'De Las Recetas de MJ (TikTok), vía Meally. Añadida el 2026-12-24.',
+  favorita: false,
+  creada: '2026-12-24'
+}
+];
 
 /* ---------- datos ---------- */
 let DB = cargar();
+// Entrega las semillas que falten, una sola vez por id. La categoría de la
+// semilla se crea al entregarla (sin duplicar); si luego el usuario la
+// renombra o la borra, no vuelve, porque la semilla ya consta entregada.
+function aplicarSemillas(d) {
+  if (!Array.isArray(d.semillasEntregadas)) {
+    // Datos de antes de este mecanismo: el milhojas ya se entregó al
+    // estrenar la app, así que consta entregado aunque ya no esté
+    // (si el usuario lo borró, no debe resucitar).
+    d.semillasEntregadas = ['milhojas-2026'];
+  }
+  for (const semilla of RECETAS_SEMILLA) {
+    if (d.semillasEntregadas.includes(semilla.id)) continue;
+    if (!d.recetas.some((r) => r.id === semilla.id)) {
+      d.recetas.push(JSON.parse(JSON.stringify(semilla)));
+    }
+    if (!d.categorias.includes(semilla.categoria)) d.categorias.push(semilla.categoria);
+    d.semillasEntregadas.push(semilla.id);
+  }
+  return d;
+}
 function cargar() {
   try {
     const crudo = localStorage.getItem(CLAVE);
     if (crudo) {
       const d = JSON.parse(crudo);
-      if (d && Array.isArray(d.recetas) && Array.isArray(d.categorias)) return d;
+      if (d && Array.isArray(d.recetas) && Array.isArray(d.categorias)) return aplicarSemillas(d);
     }
   } catch (e) { /* datos dañados: se empieza de cero */ }
-  return { categorias: CATEGORIAS_INICIALES.slice(), recetas: [RECETA_INICIAL] };
+  return aplicarSemillas({ categorias: CATEGORIAS_INICIALES.slice(), recetas: [], semillasEntregadas: [] });
 }
 function guardar() {
   try { localStorage.setItem(CLAVE, JSON.stringify(DB)); }
@@ -584,7 +640,7 @@ function pintarAjustes() {
         const d = JSON.parse(texto);
         if (!d || !Array.isArray(d.recetas) || !Array.isArray(d.categorias)) throw new Error('formato');
         if (!confirm('Importar ' + d.recetas.length + ' recetas sustituyendo las actuales. ¿Seguro?')) return;
-        DB = d; guardar(); filtroCategoria = 'Todas'; aviso('Copia importada'); ir('inicio');
+        DB = aplicarSemillas(d); guardar(); filtroCategoria = 'Todas'; aviso('Copia importada'); ir('inicio');
       } catch (e) { aviso('Ese archivo no es una copia del recetario'); }
     });
   };
@@ -649,5 +705,5 @@ if ('serviceWorker' in navigator) {
     .then((reg) => reg.update())
     .catch(() => {});
 }
-guardar(); // deja la receta inicial guardada desde el primer arranque
+guardar(); // deja guardadas las semillas entregadas (y su registro) desde el primer arranque
 pintar();
