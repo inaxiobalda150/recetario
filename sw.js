@@ -1,12 +1,12 @@
 // Recetario — caché offline. Sube la versión al publicar cambios.
 // Estrategia: red primero para navegación y archivos propios (así las
 // actualizaciones llegan al recargar); iconos desde caché. Sin red, caché.
-const CACHE = 'recetario-v6';
+const CACHE = 'recetario-v7';
 const ARCHIVOS = [
   './',
   'index.html',
-  'style.css?v=6',
-  'app.js?v=6',
+  'style.css?v=7',
+  'app.js?v=7',
   'manifest.webmanifest',
   'portada.jpg',
   'icons/icon-192.png',

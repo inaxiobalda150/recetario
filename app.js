@@ -112,6 +112,35 @@ const RECETAS_SEMILLA = [
   notas: 'De Eric Lahuerta en YouTube. Añadida el 2026-12-26.',
   favorita: false,
   creada: '2026-12-26'
+},
+{
+  id: 'crema-pastelera-canela-2026',
+  titulo: 'Crema pastelera con canela',
+  categoria: 'Postres',
+  foto: '',
+  fotoPresentacion: 'https://i.ytimg.com/vi/Atw34IhunuA/maxresdefault.jpg',
+  enlace: 'https://www.youtube.com/shorts/Atw34IhunuA',
+  raciones: '4 personas',
+  tiempo: '',
+  ingredientes: [
+    '3 yemas de huevo',
+    '100 g de azúcar',
+    '30 g de almidón de maíz (Maizena)',
+    '500 ml de leche',
+    '1 rama de canela'
+  ],
+  pasos: [
+    'Calentar la leche con la rama de canela.',
+    'Mezclar el azúcar con el almidón de maíz.',
+    'Incorporar las yemas y mezclar bien.',
+    'Añadir la leche caliente poco a poco, batiendo sin parar.',
+    'Colar la mezcla y volverla al cazo.',
+    'Cocinar a fuego medio, removiendo siempre, hasta que espese.',
+    'Pasar a un bol y dejar enfriar con film tocando la superficie.'
+  ],
+  notas: 'De Chef mspin en YouTube. Añadida el 2026-12-26. Para rellenar tartas, pasteles, profiteroles y milhojas.',
+  favorita: false,
+  creada: '2026-12-26'
 }
 ];
 
