@@ -7,7 +7,7 @@
 const NOMBRE_APP = 'Recetario';
 const CLAVE = 'recetario_v1';
 
-const CATEGORIAS_INICIALES = ['Postres', 'Carne', 'Pescado', 'Pasta', 'Verduras', 'Pan y masas', 'Bici', 'Bebidas', 'Salsas'];
+const CATEGORIAS_INICIALES = ['Postres', 'Carne', 'Pescado', 'Pasta', 'Arroces', 'Verduras', 'Pan y masas', 'Bici', 'Bebidas', 'Salsas'];
 
 /* Recetas semilla: se entregan una sola vez por id, también en móviles que
    ya tienen datos. DB.semillasEntregadas guarda los id ya entregados: si el
@@ -80,6 +80,38 @@ const RECETAS_SEMILLA = [
   notas: 'De Las Recetas de MJ (TikTok), vía Meally. Añadida el 2026-12-24.',
   favorita: false,
   creada: '2026-12-24'
+},
+{
+  id: 'arroz-secreto-piquillos-2026',
+  titulo: 'Arroz meloso con secreto de cerdo y piquillos',
+  categoria: 'Arroces',
+  foto: '',
+  fotoPresentacion: 'https://i.ytimg.com/vi/4TbGqLz_AhA/maxresdefault.jpg',
+  enlace: 'https://youtube.com/watch?v=4TbGqLz_AhA',
+  raciones: '',
+  tiempo: '',
+  ingredientes: [
+    '500 g de secreto de cerdo',
+    '12 pimientos del piquillo',
+    '2 cebollas',
+    '4 tomates maduros',
+    '1 cucharada de pimentón dulce',
+    '200 g de arroz bomba',
+    '1 l de caldo de carne',
+    'Aceite de oliva virgen extra',
+    'Sal y pimienta'
+  ],
+  pasos: [
+    'Cazuela amplia con poco aceite (el secreto ya aporta grasa): marcar el secreto salpimentado por todos lados. Retirar y reservar.',
+    'En la misma cazuela, sofreír la cebolla picada y el tomate rallado hasta que el sofrito esté hecho.',
+    'Añadir el pimentón dulce, remover, y sumar los pimientos del piquillo.',
+    'Incorporar el arroz bomba y nacarar, removiendo para que se impregne del sofrito.',
+    'Verter el caldo de carne caliente, devolver el secreto troceado y cocer a fuego medio, removiendo de vez en cuando, hasta que el arroz esté meloso.',
+    'Apartar del fuego y reposar 5 minutos antes de servir.'
+  ],
+  notas: 'De Eric Lahuerta en YouTube. Añadida el 2026-12-26.',
+  favorita: false,
+  creada: '2026-12-26'
 }
 ];
 
