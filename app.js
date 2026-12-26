@@ -141,6 +141,41 @@ const RECETAS_SEMILLA = [
   notas: 'De Chef mspin en YouTube. Añadida el 2026-12-26. Para rellenar tartas, pasteles, profiteroles y milhojas.',
   favorita: false,
   creada: '2026-12-26'
+},
+{
+  id: 'pantxineta-2026',
+  titulo: 'Pantxineta (hojaldre relleno de crema pastelera)',
+  categoria: 'Postres',
+  foto: '',
+  fotoPresentacion: 'https://i.ytimg.com/vi/K34pPBGWKh4/maxresdefault.jpg',
+  enlace: 'https://www.youtube.com/watch?v=K34pPBGWKh4',
+  raciones: '',
+  tiempo: '',
+  ingredientes: [
+    'Leche',
+    'Piel de naranja',
+    'Piel de limón',
+    '1 rama de canela',
+    'Yemas de huevo',
+    'Azúcar',
+    'Maicena',
+    '2 masas de hojaldre (base y cobertura)',
+    'Huevo para pintar',
+    'Almendras troceadas',
+    'Azúcar glacé'
+  ],
+  pasos: [
+    'Infusionar la leche con la piel de naranja, la piel de limón y la canela.',
+    'Mezclar las yemas con el azúcar y la maicena y hacer la crema pastelera con la leche infusionada, removiendo hasta que espese.',
+    'Extender una masa de hojaldre y cubrirla con la crema, dejando borde libre.',
+    'Tapar con la segunda masa de hojaldre y sellar bien los bordes.',
+    'Pintar con huevo batido y repartir la almendra troceada por encima.',
+    'Hornear 30 minutos a 180 °C, hasta que esté dorada.',
+    'Espolvorear azúcar glacé y servir caliente.'
+  ],
+  notas: 'De cocinarparalosamigos en YouTube. Añadida el 2026-12-26. En el vídeo no dan cantidades; la crema pastelera con canela del Recetario le va perfecta de relleno.',
+  favorita: false,
+  creada: '2026-12-26'
 }
 ];
 
